@@ -1,0 +1,8 @@
+{
+  "name": "version1-runner-smoke",
+  "private": true,
+  "workspaces": ["astro-bot"],
+  "scripts": {
+    "test": "npm run test --workspace=astro-bot"
+  }
+}
