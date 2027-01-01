@@ -176,6 +176,108 @@
             transform: scaleY(1);
         }
         
+        /* Calculator Button & Modal */
+        .calculator-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 100px;
+            width: 60px;
+            height: 60px;
+            border-radius: 90%;
+            background: linear-gradient(235deg, var(--accent), var(--accent-dark));
+            border: 2px solid rgba(212, 185, 155, 0.3);
+            color: #1717c9;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1002;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 8px 32px rgba(212, 185, 155, 0.25), inset 1px 1px 0 rgba(255, 255, 255, 0.3);
+        }
+        .calculator-btn:hover {
+            transform: scale(1.15) translateY(-5px);
+            box-shadow: 0 12px 40px rgba(212, 185, 155, 0.35), inset 1px 1px 0 rgba(255, 255, 255, 0.4);
+        }
+        .calculator-btn:active {
+            transform: scale(0.95);
+        }
+        .calc-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .calc-modal.active {
+            display: flex;
+        }
+        .calc-container {
+            background: rgba(10, 10, 25, 0.95);
+            border: 1px solid rgba(212, 185, 155, 0.3);
+            border-radius: 16px;
+            padding: 24px;
+            width: 320px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+        }
+        .calc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-family: 'Cormorant Garamond';
+            font-size: 1.2rem;
+            color: var(--accent);
+            letter-spacing: 0.1em;
+        }
+        .calc-close {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .calc-display {
+            width: 100%;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(212, 185, 155, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1.5rem;
+            text-align: right;
+            padding: 10px;
+            margin-bottom: 16px;
+            outline: none;
+        }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .calc-grid button {
+            padding: 14px;
+            font-size: 1.1rem;
+            border: 1px solid rgba(212, 185, 155, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .calc-grid button:hover {
+            background: rgba(212, 185, 155, 0.2);
+            color: var(--accent);
+        }
+        .calc-grid button.operator {
+            color: var(--accent);
+        }
+
         /* Floating Chat Button */
         .floating-chat-btn {
             position: fixed;
@@ -482,6 +584,39 @@
         </div>
     </nav>
     
+    <!-- Calculator Toggle Button & Modal Popup -->
+    <button class="calculator-btn" id="calc-toggle" title="Calculator">🧮</button>
+
+    <div class="calc-modal" id="calc-modal">
+        <div class="calc-container">
+            <div class="calc-header">
+                <span>COSMIC CALCULATOR</span>
+                <button class="calc-close" id="calc-close">×</button>
+            </div>
+            <input type="text" class="calc-display" id="calc-display" readonly value="0">
+            <div class="calc-grid">
+                <button onclick="calcClear()">C</button>
+                <button onclick="calcBackspace()">⌫</button>
+                <button class="operator" onclick="calcAppend('/')">/</button>
+                <button class="operator" onclick="calcAppend('*')">*</button>
+                <button onclick="calcAppend('7')">7</button>
+                <button onclick="calcAppend('8')">8</button>
+                <button onclick="calcAppend('9')">9</button>
+                <button class="operator" onclick="calcAppend('-')">-</button>
+                <button onclick="calcAppend('4')">4</button>
+                <button onclick="calcAppend('5')">5</button>
+                <button onclick="calcAppend('6')">6</button>
+                <button class="operator" onclick="calcAppend('+')">+</button>
+                <button onclick="calcAppend('1')">1</button>
+                <button onclick="calcAppend('2')">2</button>
+                <button onclick="calcAppend('3')">3</button>
+                <button class="operator" onclick="calcCalculate()">=</button>
+                <button onclick="calcAppend('0')" style="grid-column: span 2;">0</button>
+                <button onclick="calcAppend('.')">.</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Floating Chat Toggle Button -->
     <button class="floating-chat-btn" id="chat-toggle">💬</button>
     
@@ -832,6 +967,59 @@
 
         // Load initial chat history
         loadChatHistory();
+
+        // ===== CALCULATOR FUNCTIONALITY =====
+        const calcToggle = document.getElementById('calc-toggle');
+        const calcModal = document.getElementById('calc-modal');
+        const calcClose = document.getElementById('calc-close');
+        const calcDisplay = document.getElementById('calc-display');
+
+        calcToggle.addEventListener('click', () => {
+            calcModal.classList.add('active');
+        });
+
+        calcClose.addEventListener('click', () => {
+            calcModal.classList.remove('active');
+        });
+
+        calcModal.addEventListener('click', (e) => {
+            if (e.target === calcModal) {
+                calcModal.classList.remove('active');
+            }
+        });
+
+        function calcAppend(val) {
+            if (calcDisplay.value === '0' || calcDisplay.value === 'Error') {
+                calcDisplay.value = val;
+            } else {
+                calcDisplay.value += val;
+            }
+        }
+
+        function calcClear() {
+            calcDisplay.value = '0';
+        }
+
+        function calcBackspace() {
+            if (calcDisplay.value === 'Error') {
+                calcDisplay.value = '0';
+            } else {
+                calcDisplay.value = calcDisplay.value.slice(0, -1);
+                if (calcDisplay.value === '') calcDisplay.value = '0';
+            }
+        }
+
+        function calcCalculate() {
+            try {
+                // Safe mathematical evaluation for simple expressions
+                const expr = calcDisplay.value.replace(/[^0-9+\-*/.]/g, '');
+                if (!expr) return;
+                const res = Function(`"use strict"; return (${expr})`)();
+                calcDisplay.value = String(res);
+            } catch (err) {
+                calcDisplay.value = 'Error';
+            }
+        }
     </script>
 </body>
 </html>
