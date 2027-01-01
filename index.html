@@ -9,7 +9,7 @@
     <style>
         :root { --accent: #d4b99b; --accent-dark: #a88970; --dim: rgba(255, 255, 255, 0.1); --border: rgba(212, 185, 155, 0.3); --glow: rgba(212, 185, 155, 0.4); }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: #010103; color: white; font-family: 'Inter', sans-serif; overflow-y: auto; transition: background 8s ease-in-out; }
+        body { background: red; color: white; font-family: 'Inter', sans-serif; overflow-y: auto; transition: background 8s ease-in-out; }
         #canvas-container { position: fixed; inset: 0; z-index: 1; }
         
         /* Premium Glassmorphic Navbar */
@@ -672,7 +672,7 @@
             camera.position.x = 3.5; 
         }
 
-        const spaceColors = ['#010103', '#050714', '#0d0510', '#051111', '#140c05'];
+        const spaceColors = ['red'];
         let colorIdx = 0;
         setInterval(() => {
             colorIdx = (colorIdx + 1) % spaceColors.length;
